@@ -5,6 +5,9 @@
   "main": "index.html",
   "scripts": {
     "start": "npx live-server .",
+    "dev": "npx live-server .",
+    "build": "echo 'No build step required for static site' && exit 0",
+    "preview": "npx live-server . --port=4173",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [

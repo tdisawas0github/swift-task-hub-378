@@ -156,3 +156,59 @@ localStorage.removeItem('todoapp-todos')
 - localStorage required for persistence
 - No polyfills included
 - Works offline after initial load
+
+## Deployment
+
+### Platform Support
+This app is deployment-ready for all major static hosting platforms:
+- **Netlify**: Auto-configured via `netlify.toml`
+- **Vercel**: Auto-configured via `vercel.json`
+- **GitHub Pages**: Works out of the box
+- **Any static host**: Just upload files
+
+### Configuration Files
+
+#### netlify.toml
+Provides:
+- Security headers (XSS protection, content type sniffing prevention)
+- Asset caching (CSS/JS cached for 1 year)
+- Error page fallback to index.html
+- Build configuration (no build step required)
+
+#### vercel.json
+Provides:
+- Static build configuration
+- Route-based caching and security headers
+- SPA-style routing (all routes → index.html)
+- Asset optimization
+
+### Deployment Commands
+
+```powershell
+# Netlify CLI deployment
+npm install -g netlify-cli
+netlify deploy --prod --dir=.
+
+# Vercel CLI deployment  
+npm install -g vercel
+vercel --prod
+
+# Build command (no-op for static site)
+npm run build
+```
+
+### Environment Variables
+None required - pure client-side application.
+
+### Post-Deployment Testing
+1. Verify todos persist across page refreshes
+2. Test responsive design on mobile
+3. Confirm all filter states work
+4. Check localStorage functionality
+5. Validate HTTPS redirects work
+
+### Performance Considerations
+- Entire app loads in single request
+- No runtime dependencies or API calls
+- localStorage provides instant data access
+- CSS/JS assets are cacheable with long TTL

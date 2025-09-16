@@ -1,0 +1,41 @@
+[build]
+  # No build command needed for static site
+  publish = "."
+  
+  # Optional: run any pre-processing if needed
+  command = "echo 'Static site - no build required'"
+
+[[headers]]
+  # Apply security headers to all pages
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-XSS-Protection = "1; mode=block"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'"
+
+[[headers]]
+  # Cache static assets
+  for = "/css/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000"
+
+[[headers]]
+  for = "/js/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000"
+
+# Redirect rules for SPA-like behavior (though not needed for this simple app)
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+  conditions = {Role = ["admin"]}
+  force = false
+
+# Error page handling
+[[redirects]]
+  from = "/404"
+  to = "/index.html"
+  status = 200
