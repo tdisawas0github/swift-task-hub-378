@@ -10,9 +10,18 @@ This is a vanilla JavaScript todo list application built without frameworks. The
 
 ### Development Server
 ```powershell
+# Primary development server
 npm start
+# or
+npm run dev
 ```
 Starts live-server on `http://127.0.0.1:8080`. Auto-reloads on file changes. No build step required.
+
+### Preview Server
+```powershell
+npm run preview
+```
+Starts live-server on port 4173 for testing production-like environment.
 
 ### Direct Browser Access
 ```powershell
@@ -122,11 +131,29 @@ todolist-app/
 - No module system - single global class
 
 ### Testing Strategy
-Currently no automated tests. Manual testing approach:
+Currently no automated tests. Comprehensive manual testing approach:
+
+#### Core Functionality
 1. Test CRUD operations (add, toggle, delete)
 2. Verify filtering (all, active, completed)
 3. Test persistence (refresh page, check localStorage)
 4. Validate responsive behavior on mobile
+
+#### Edge Cases & Error Handling
+5. **Empty Input**: Try adding empty/whitespace-only todos
+6. **Long Text**: Add todos with 500+ character strings
+7. **Special Characters**: Test with HTML, emojis, unicode: `<script>alert('xss')</script>` 🎯
+8. **Storage Limits**: Fill localStorage to quota and test graceful handling
+9. **Corrupted Data**: Manually corrupt localStorage JSON and test recovery
+10. **Private Browsing**: Test localStorage availability in incognito mode
+11. **Large Datasets**: Test performance with 100+ todos
+12. **Rapid Operations**: Quickly add/delete/toggle multiple items
+
+#### Cross-Browser Testing
+13. **Keyboard Navigation**: Tab through interface, Enter to add todos
+14. **Mobile Touch**: Test tap targets, scroll behavior, soft keyboard
+15. **Browser Refresh**: Test state preservation across page reloads
+16. **Multiple Tabs**: Verify localStorage sync between browser tabs
 
 ### Common Development Tasks
 
@@ -144,6 +171,40 @@ JSON.parse(localStorage.getItem('todoapp-todos'))
 
 // Clear all data for fresh start
 localStorage.removeItem('todoapp-todos')
+
+// Check storage quota (Chrome DevTools -> Application -> Storage)
+navigator.storage.estimate().then(estimate => {
+    console.log('Storage used:', estimate.usage, 'of', estimate.quota);
+});
+
+// Handle corrupted localStorage data
+try {
+    const todos = JSON.parse(localStorage.getItem('todoapp-todos'));
+    console.log('Valid data:', todos);
+} catch (e) {
+    console.warn('Corrupted localStorage - clearing:', e);
+    localStorage.removeItem('todoapp-todos');
+    location.reload();
+}
+```
+
+#### Performance Debugging
+```javascript
+// Monitor DOM re-render performance
+console.time('render');
+app.render();
+console.timeEnd('render');
+
+// Test with large dataset
+const largeTodos = Array.from({length: 1000}, (_, i) => ({
+    id: Date.now() + i,
+    text: `Test todo ${i + 1}`,
+    completed: Math.random() > 0.5,
+    createdAt: new Date()
+}));
+app.todos = largeTodos;
+app.saveTodos();
+app.render();
 ```
 
 #### Styling Changes
@@ -151,7 +212,20 @@ localStorage.removeItem('todoapp-todos')
 - CSS custom properties could be added for theming
 - BEM methodology not used - simple class names
 
-## Browser Compatibility
+## Known Issues & Limitations
+
+### Performance Considerations
+- **Full Re-render**: Every state change triggers complete DOM rebuild
+- **Large Lists**: Performance degrades with 500+ todos due to innerHTML replacement
+- **Memory Usage**: Todo objects accumulate in memory (no cleanup on delete)
+
+### Storage Limitations
+- **localStorage Only**: No server backup or sync across devices
+- **Storage Quota**: ~5-10MB limit per origin (varies by browser)
+- **Private Mode**: May not persist in incognito/private browsing
+- **Data Loss**: Clearing browser data removes all todos
+
+### Browser Compatibility
 - Modern browsers only (ES6+ required)
 - localStorage required for persistence
 - No polyfills included
